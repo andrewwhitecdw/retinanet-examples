@@ -43,11 +43,11 @@ class DecodePlugin : public IPluginV2DynamicExt {
   std::vector<float> _anchors;
   float _scale;
 
-  size_t _height;
-  size_t _width;
-  size_t _num_anchors;
-  size_t _num_classes;
-  mutable int size = -1;
+  size_t _height = 0;
+  size_t _width = 0;
+  size_t _num_anchors = 0;
+  size_t _num_classes = 0;
+  mutable size_t _workspace_size = static_cast<size_t>(-1);
 
 protected:
   void deserialize(void const* data, size_t length) {
@@ -66,6 +66,7 @@ protected:
     read(d, _width);
     read(d, _num_anchors);
     read(d, _num_classes);
+    assert(d - static_cast<const char*>(data) == length);
   }
 
   size_t getSerializationSize() const noexcept override {
@@ -130,7 +131,7 @@ public:
   {
     assert(nbInputs == 2);
     assert(nbOutputs == 3);
-    assert(pos < 5);
+    assert(pos < nbInputs + nbOutputs);
     return inOut[pos].type == DataType::kFLOAT && inOut[pos].format == nvinfer1::PluginFormat::kLINEAR;
   }
 
@@ -141,12 +142,12 @@ public:
   size_t getWorkspaceSize(const PluginTensorDesc *inputs, 
     int nbInputs, const PluginTensorDesc *outputs, int nbOutputs) const noexcept override
   {
-    if (size < 0) {
-      size = cuda::decode(inputs->dims.d[0], nullptr, nullptr, _height, _width, _scale,
+    if (_workspace_size == static_cast<size_t>(-1)) {
+      _workspace_size = cuda::decode(inputs->dims.d[0], nullptr, nullptr, _height, _width, _scale,
         _num_anchors, _num_classes, _anchors, _score_thresh, _top_n, 
         nullptr, 0, nullptr);
     }
-    return size;
+    return _workspace_size;
   }
 
   int enqueue(const PluginTensorDesc *inputDesc, 
@@ -162,7 +163,7 @@ public:
 
   void destroy() noexcept override {
     delete this;
-  };
+  }
 
   const char *getPluginNamespace() const noexcept override {
     return RETINANET_PLUGIN_NAMESPACE;
@@ -170,14 +171,14 @@ public:
   
   void setPluginNamespace(const char *N) noexcept override {}
 
-  DataType getOutputDataType(int index, const DataType* inputTypes, int nbInputs) const noexcept
+  DataType getOutputDataType(int index, const DataType* inputTypes, int nbInputs) const noexcept override
   {
     assert(index < 3);
     return DataType::kFLOAT;
   }
 
   void configurePlugin(const DynamicPluginTensorDesc *in, int nbInputs, 
-    const DynamicPluginTensorDesc *out, int nbOutputs) noexcept
+    const DynamicPluginTensorDesc *out, int nbOutputs) noexcept override
   {
     assert(nbInputs == 2);
     assert(nbOutputs == 3);
@@ -187,7 +188,10 @@ public:
     assert(scores_dims.d[3] == boxes_dims.d[3]);
     _height = scores_dims.d[2];
     _width = scores_dims.d[3];
+    assert(boxes_dims.d[1] % 4 == 0);
     _num_anchors = boxes_dims.d[1] / 4; 
+    assert(_num_anchors > 0);
+    assert(scores_dims.d[1] % _num_anchors == 0);
     _num_classes = scores_dims.d[1] / _num_anchors;
   }
 
