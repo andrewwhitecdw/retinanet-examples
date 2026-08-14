@@ -35,7 +35,7 @@ using namespace nvinfer1;
 
 namespace odtk {
 
-// RetinaNet wrapper around TensorRT CUDA engine
+// ODTK wrapper around TensorRT CUDA engine
 class Engine {
 public:
     // Create engine from engine path
