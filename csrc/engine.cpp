@@ -163,8 +163,8 @@ Engine::Engine(const char *onnx_model, size_t onnx_size, const vector<int>& dyna
     }
 
     // Cleanup outputs
-    for (int i = 0; i < nbOutputs; i++) {
-        auto output = network->getOutput(0);
+    while (network->getNbOutputs() > 0) {
+        auto* output = network->getOutput(0);
         network->unmarkOutput(*output);
     }
 
