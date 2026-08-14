@@ -19,13 +19,18 @@ using namespace std;
 // to build a TensorRT engine with INT8 precision
 
 inline vector<string> glob(int batch){
-    glob_t glob_result;
+    glob_t glob_result = {};
     string path = string(COCO_PATH);
     if(path.back()!='/') path+="/";
-    glob((path+"*").c_str(), (GLOB_TILDE | GLOB_NOSORT), NULL, &glob_result);
+    int ret = glob((path+"*").c_str(), (GLOB_TILDE | GLOB_NOSORT), NULL, &glob_result);
+    if (ret != 0 || batch <= 0) {
+        if (ret == 0) globfree(&glob_result);
+        return {};
+    }
     vector<string> calibration_files;
-    for(int i=0; i<batch; i++){
-        calibration_files.push_back(string(glob_result.gl_pathv[i]));
+    const size_t limit = static_cast<size_t>(batch);
+    for (size_t i = 0; i < limit && i < glob_result.gl_pathc && glob_result.gl_pathv; ++i) {
+        calibration_files.emplace_back(glob_result.gl_pathv[i]);
     }
     globfree(&glob_result);
     return calibration_files;
