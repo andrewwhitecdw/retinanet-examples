@@ -37,7 +37,7 @@ using namespace cv;
 
 class ImageStream {
 public:
-    ImageStream(int batchSize, Dims inputDims, const vector<string> calibrationImages)
+    ImageStream(int batchSize, Dims inputDims, const vector<string>& calibrationImages)
         : _batchSize(batchSize)
         , _calibrationImages(calibrationImages)
         , _currentBatch(0)
