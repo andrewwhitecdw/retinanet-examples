@@ -72,8 +72,8 @@ void Engine::_load(const string &path) {
 
 void Engine::_prepare() {
     _context = std::unique_ptr<IExecutionContext>(_engine->createExecutionContext());
-    _context->setOptimizationProfileAsync(0, _stream);
     cudaStreamCreate(&_stream);
+    _context->setOptimizationProfileAsync(0, _stream);
 }
 
 Engine::Engine(const string &engine_path, bool verbose) {
