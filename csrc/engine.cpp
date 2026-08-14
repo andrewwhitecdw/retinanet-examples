@@ -140,8 +140,7 @@ Engine::Engine(const char *onnx_model, size_t onnx_size, const vector<int>& dyna
 
     // Add decode plugins
     cout << "Building accelerated plugins..." << endl;
-    vector<DecodePlugin> decodePlugins;
-    vector<DecodeRotatePlugin> decodeRotatePlugins;
+    vector<std::unique_ptr<IPluginV2>> decodePlugins;
     vector<ITensor *> scores, boxes, classes;
     auto nbOutputs = network->getNbOutputs();
     
@@ -150,13 +149,15 @@ Engine::Engine(const char *onnx_model, size_t onnx_size, const vector<int>& dyna
         auto boxOutput = network->getOutput(nbOutputs / 2 + i);
         auto outputDims = classOutput->getDimensions();
         int scale = inputDims.d[2] / outputDims.d[2];
-        auto decodePlugin = DecodePlugin(score_thresh, top_n, anchors[i], scale);
-        auto decodeRotatePlugin = DecodeRotatePlugin(score_thresh, top_n, anchors[i], scale);
-        decodePlugins.push_back(decodePlugin); 
-        decodeRotatePlugins.push_back(decodeRotatePlugin);
         vector<ITensor *> inputs = {classOutput, boxOutput};
-        auto layer = (!rotated) ? network->addPluginV2(inputs.data(), inputs.size(), decodePlugin) \
-                    : network->addPluginV2(inputs.data(), inputs.size(), decodeRotatePlugin);
+        std::unique_ptr<IPluginV2> plugin;
+        if (!rotated) {
+            plugin = std::unique_ptr<IPluginV2>(new DecodePlugin(score_thresh, top_n, anchors[i], scale));
+        } else {
+            plugin = std::unique_ptr<IPluginV2>(new DecodeRotatePlugin(score_thresh, top_n, anchors[i], scale));
+        }
+        auto layer = network->addPluginV2(inputs.data(), inputs.size(), *plugin);
+        decodePlugins.push_back(std::move(plugin));
         scores.push_back(layer->getOutput(0));
         boxes.push_back(layer->getOutput(1));
         classes.push_back(layer->getOutput(2));
