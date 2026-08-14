@@ -42,7 +42,6 @@ class NMSRotatePlugin : public IPluginV2DynamicExt {
   int _detections_per_im;
 
   size_t _count;
-  mutable int size = -1;
 
 protected:
   void deserialize(void const* data, size_t length) {
@@ -120,12 +119,10 @@ public:
   size_t getWorkspaceSize(const PluginTensorDesc *inputs, 
     int nbInputs, const PluginTensorDesc *outputs, int nbOutputs) const noexcept override
   {
-    if (size < 0) {
-      size = cuda::nms_rotate(inputs->dims.d[0], nullptr, nullptr, _count, 
-        _detections_per_im, _nms_thresh, 
-        nullptr, 0, nullptr);
-    }
-    return size;
+    int workspaceSize = cuda::nms_rotate(inputs->dims.d[0], nullptr, nullptr, _count, 
+      _detections_per_im, _nms_thresh, 
+      nullptr, 0, nullptr);
+    return static_cast<size_t>(workspaceSize);
   }
 
   int enqueue(const PluginTensorDesc *inputDesc, 
