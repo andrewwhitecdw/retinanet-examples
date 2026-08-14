@@ -74,7 +74,12 @@ vector<torch::Tensor> decode(torch::Tensor cls_head, torch::Tensor box_head,
 
     int num_boxes = (!rotated) ? 4 : 6;
     int batch = cls_head.size(0);
+    TORCH_CHECK(anchors.size() % 4 == 0,
+                "anchors.size() must be divisible by 4, got ", anchors.size());
     int num_anchors = anchors.size() / 4;
+    TORCH_CHECK(num_anchors > 0, "num_anchors must be greater than 0");
+    TORCH_CHECK(cls_head.size(1) % num_anchors == 0,
+                "cls_head.size(1) must be divisible by num_anchors");
     int num_classes = cls_head.size(1) / num_anchors;
     int height = cls_head.size(2);
     int width = cls_head.size(3);
