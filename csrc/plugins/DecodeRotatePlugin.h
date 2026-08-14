@@ -47,7 +47,6 @@ class DecodeRotatePlugin : public IPluginV2DynamicExt {
   size_t _width;
   size_t _num_anchors;
   size_t _num_classes;
-  mutable int size = -1;
 
 protected:
   void deserialize(void const* data, size_t length) {
@@ -143,12 +142,9 @@ public:
   size_t getWorkspaceSize(const PluginTensorDesc *inputs, 
     int nbInputs, const PluginTensorDesc *outputs, int nbOutputs) const noexcept override
   {
-    if (size < 0) {
-      size = cuda::decode_rotate(inputs->dims.d[0], nullptr, nullptr, _height, _width, _scale,
-        _num_anchors, _num_classes, _anchors, _score_thresh, _top_n, 
-        nullptr, 0, nullptr);
-    }
-    return size;
+    return cuda::decode_rotate(inputs->dims.d[0], nullptr, nullptr, _height, _width, _scale,
+      _num_anchors, _num_classes, _anchors, _score_thresh, _top_n, 
+      nullptr, 0, nullptr);
   }
 
   int enqueue(const PluginTensorDesc *inputDesc, 
