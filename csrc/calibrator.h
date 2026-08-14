@@ -61,6 +61,9 @@ public:
 
         for (int i = 0; i < _batchSize; i++) {
             auto image = imread(_calibrationImages[_batchSize * _currentBatch + i].c_str(), IMREAD_COLOR);
+            if (image.empty()) {
+                return false;
+            }
             cv::resize(image, image, Size(_inputDims.d[3], _inputDims.d[2]));
             cv::Mat pixels;
             image.convertTo(pixels, CV_32FC3, 1.0 / 255, 0);
