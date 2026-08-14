@@ -24,6 +24,7 @@
 
 #include <iostream>
 #include <fstream>
+#include <stdexcept>
 
 #include <NvOnnxConfig.h>
 #include <NvOnnxParser.h>
@@ -193,6 +194,10 @@ Engine::Engine(const char *onnx_model, size_t onnx_size, const vector<int>& dyna
 }
 
 void Engine::save(const string &path) {
+    if (!_plan) {
+        throw std::runtime_error("Engine has no serialized plan to save (loaded engines cannot be re-saved)");
+    }
+
     cout << "Writing to " << path << "..." << endl;
     ofstream file(path, ios::out | ios::binary);
     file.write(reinterpret_cast<const char*>(_plan->data()), _plan->size());
