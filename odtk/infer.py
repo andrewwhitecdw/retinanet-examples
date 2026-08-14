@@ -20,7 +20,7 @@ def infer(model, path, detections_file, resize, max_size, batch_size, mixed_prec
     'Run inference on images from path'
 
     DDP = DistributedDataParallel if not with_apex else ADDP
-    backend = 'pytorch' if isinstance(model, Model) or isinstance(model, DDP) else 'tensorrt'
+    backend = 'pytorch' if isinstance(model, (Model, DDP)) else 'tensorrt'
 
     stride = model.module.stride if isinstance(model, DDP) else model.stride
 
