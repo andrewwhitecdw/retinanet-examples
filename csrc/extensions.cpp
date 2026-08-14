@@ -74,6 +74,7 @@ vector<torch::Tensor> decode(torch::Tensor cls_head, torch::Tensor box_head,
 
     int num_boxes = (!rotated) ? 4 : 6;
     int batch = cls_head.size(0);
+    TORCH_CHECK(anchors.size() % 4 == 0, "anchors must contain a multiple of 4 values");
     int num_anchors = anchors.size() / 4;
     int num_classes = cls_head.size(1) / num_anchors;
     int height = cls_head.size(2);
