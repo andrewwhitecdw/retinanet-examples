@@ -143,8 +143,8 @@ def train(model, state, path, annotations, val_path, val_annotations, resize, ma
             iteration += 1
             profiler.bump('train')
             if is_master and (profiler.totals['train'] > 60 or iteration == iterations):
-                focal_loss = torch.stack(list(cls_losses)).mean().item()
-                box_loss = torch.stack(list(box_losses)).mean().item()
+                focal_loss = torch.stack(cls_losses).mean().item()
+                box_loss = torch.stack(box_losses).mean().item()
                 learning_rate = optimizer.param_groups[0]['lr']
                 if verbose:
                     msg = '[{:{len}}/{}]'.format(iteration, iterations, len=len(str(iterations)))
