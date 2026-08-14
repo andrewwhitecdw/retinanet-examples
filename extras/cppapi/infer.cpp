@@ -27,6 +27,10 @@ int main(int argc, char *argv[]) {
 
     cout << "Preparing data..." << endl;
     auto image = imread(argv[2], IMREAD_COLOR);
+    if (image.empty()) {
+        cerr << "Error: failed to load image " << argv[2] << endl;
+        return 1;
+    }
     auto inputSize = engine->getInputSize();
     cv::resize(image, image, Size(inputSize[1], inputSize[0]));
     cv::Mat pixels;
