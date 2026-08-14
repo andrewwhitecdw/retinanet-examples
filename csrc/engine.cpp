@@ -24,6 +24,7 @@
 
 #include <iostream>
 #include <fstream>
+#include <stdexcept>
 
 #include <NvOnnxConfig.h>
 #include <NvOnnxParser.h>
@@ -59,8 +60,16 @@ private:
 
 void Engine::_load(const string &path) {
     ifstream file(path, ios::in | ios::binary);
+    if (!file.is_open()) {
+        throw std::runtime_error("Failed to open engine file: " + path);
+    }
+
     file.seekg (0, file.end);
-    size_t size = file.tellg();
+    auto size_pos = file.tellg();
+    if (size_pos == static_cast<std::streamoff>(-1)) {
+        throw std::runtime_error("Failed to determine engine file size: " + path);
+    }
+    size_t size = static_cast<size_t>(size_pos);
     file.seekg (0, file.beg);
 
     auto buffer = std::unique_ptr<char[]>(new char[size]);
@@ -68,6 +77,9 @@ void Engine::_load(const string &path) {
     file.close();
 
     _engine = std::unique_ptr<ICudaEngine>(_runtime->deserializeCudaEngine(buffer.get(), size));
+    if (!_engine) {
+        throw std::runtime_error("Failed to deserialize CUDA engine from " + path);
+    }
 }
 
 void Engine::_prepare() {
