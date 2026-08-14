@@ -24,6 +24,7 @@
 
 #include <iostream>
 #include <fstream>
+#include <stdexcept>
 
 #include <NvOnnxConfig.h>
 #include <NvOnnxParser.h>
@@ -110,7 +111,9 @@ Engine::Engine(const char *onnx_model, size_t onnx_size, const vector<int>& dyna
     const auto flags = 1U << static_cast<int>(NetworkDefinitionCreationFlag::kEXPLICIT_BATCH);
     auto network = std::unique_ptr<INetworkDefinition>(builder->createNetworkV2(flags));
     auto parser = std::unique_ptr<IParser>(createParser(*network, logger));
-    parser->parse(onnx_model, onnx_size);
+    if (!parser->parse(onnx_model, onnx_size)) {
+        throw std::runtime_error("Failed to parse ONNX model");
+    }
     
     auto input = network->getInput(0);
     auto inputDims = input->getDimensions();
