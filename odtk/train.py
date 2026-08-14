@@ -1,5 +1,4 @@
 from statistics import mean
-from math import isfinite
 import torch
 from torch.optim import SGD, AdamW
 from torch.optim.lr_scheduler import LambdaLR
@@ -133,7 +132,7 @@ def train(model, state, path, annotations, val_path, val_annotations, resize, ma
                 cls_losses.append(cls_loss)
                 box_losses.append(box_loss)
 
-            if is_master and not isfinite(cls_loss + box_loss):
+            if is_master and not torch.isfinite(cls_loss + box_loss).all().item():
                 raise RuntimeError('Loss is diverging!\n{}'.format(
                     'Try lowering the learning rate.'))
 
