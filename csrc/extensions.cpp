@@ -49,6 +49,9 @@ vector<torch::Tensor> iou(torch::Tensor boxes, torch::Tensor anchors) {
     CHECK_INPUT(boxes);
     CHECK_INPUT(anchors);
 
+    TORCH_CHECK(boxes.numel() % 8 == 0, "boxes must contain a multiple of 8 elements, got ", boxes.numel());
+    TORCH_CHECK(anchors.numel() % 8 == 0, "anchors must contain a multiple of 8 elements, got ", anchors.numel());
+
     int num_boxes = boxes.numel() / 8;
     int num_anchors = anchors.numel() / 8;
     auto options = boxes.options();
