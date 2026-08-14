@@ -38,6 +38,10 @@ int main(int argc, char *argv[]) {
 
     VideoWriter sink;
     sink.open(argv[3], 0x31637661, fps, Size(fw, fh));
+    if (!sink.isOpened()){
+        cerr << "Could not open output video " << argv[3] << endl;
+        return 1;
+    }
     Mat frame;
     Mat resized_frame;
     Mat inferred_frame;
