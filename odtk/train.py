@@ -3,7 +3,7 @@ from math import isfinite
 import torch
 from torch.optim import SGD, AdamW
 from torch.optim.lr_scheduler import LambdaLR
-from apex import amp, optimizers
+from apex import amp
 from apex.parallel import DistributedDataParallel as ADDP
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.cuda.amp import GradScaler, autocast
