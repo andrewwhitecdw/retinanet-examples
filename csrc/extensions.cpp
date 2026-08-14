@@ -161,8 +161,10 @@ vector<torch::Tensor> infer(odtk::Engine &engine, torch::Tensor data, bool rotat
     CHECK_INPUT(data);
 
     int num_boxes = (!rotated) ? 4 : 6;
-    int batch = data.size(0);
+    TORCH_CHECK(data.dim() == 4, "infer expects a 4-D input tensor, got ", data.dim(), "-D");
     auto input_size = engine.getInputSize();
+    TORCH_CHECK(input_size.size() == 2, "engine input_size must contain exactly 2 elements (H, W), got ", input_size.size());
+    int batch = data.size(0);
     data = torch::constant_pad_nd(data, {0, input_size[1] - data.size(3), 0, input_size[0] - data.size(2)});
 
     int num_detections = engine.getMaxDetections();
